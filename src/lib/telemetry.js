@@ -2,8 +2,8 @@
  * Cookie-free telemetry to the homeserver's own Umami, served from this site under /_u/.
  * Sends page views and, per Open-Meteo request, status and reason. Never the place or search text.
  *
- * Open the app once with ?owner=1 to count this browser as your own (?owner=0 undoes it).
- * That flag is the only thing stored, and only on browsers where you ask for it.
+ * A browser used once on the home connection counts as your own. ?owner=1 sets that by hand,
+ * ?owner=0 turns it off. That flag is the only thing stored, and never for other visitors.
  */
 const WEBSITE_ID = '070f4951-0a9e-4069-9042-54330f4326d8'
 const HOSTS = /(\.sbauer\.eu|\.cam|\.home\.arpa)$/
@@ -15,31 +15,42 @@ function send(name, data) {
   else if (queue.length < 50) queue.push([name, data])
 }
 
-function ownerTag() {
+/**
+ * 'owner' or 'visitor'. A browser seen once on the home connection (the server answers that at
+ * /_u/me) is remembered as the owner's. Visitors get nothing stored.
+ */
+export async function ownerTag() {
   try {
     const url = new URL(window.location.href)
     const flag = url.searchParams.get('owner')
     if (flag !== null) {
-      if (flag === '0') localStorage.removeItem('owner')
-      else localStorage.setItem('owner', '1')
+      localStorage.setItem('owner', flag === '0' ? '0' : '1')
       url.searchParams.delete('owner')
       window.history.replaceState(null, '', url)
     }
-    return localStorage.getItem('owner') ? 'owner' : 'visitor'
+    let stored = localStorage.getItem('owner')
+    if (stored === null) {
+      const response = await fetch('/_u/me', { cache: 'no-store', signal: AbortSignal.timeout(2000) })
+      if (response.ok && (await response.json()).owner) {
+        localStorage.setItem('owner', (stored = '1'))
+      }
+    }
+    return stored === '1' ? 'owner' : 'visitor'
   } catch {
     return 'visitor'
   }
 }
 
-export function initTelemetry() {
+export async function initTelemetry() {
   if (!HOSTS.test(window.location.hostname)) return
+  const tag = await ownerTag()
   const script = document.createElement('script')
   script.defer = true
   script.src = '/_u/script.js'
   script.dataset.websiteId = WEBSITE_ID
   script.dataset.hostUrl = `${window.location.origin}/_u`
   script.dataset.excludeSearch = 'true'
-  script.dataset.tag = ownerTag()
+  script.dataset.tag = tag
   script.onload = () => {
     for (const [name, data] of queue) window.umami?.track(name, data)
     queue = []

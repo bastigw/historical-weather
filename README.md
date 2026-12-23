@@ -90,7 +90,7 @@ redeploy — no file edits required.
   second new location within a minute can be the last before the limit. The app
   then says which limit ran out.
 - On sbauer.eu, .cam and .home.arpa hosts the app reports page views and Open-Meteo
-  call status to a self-hosted Umami (`src/lib/telemetry.js`, no cookies). Open it
-  once with `?owner=1` to mark a browser as your own.
+  call status to a self-hosted Umami (`src/lib/telemetry.js`, no cookies). A browser
+  used once on the home connection counts as your own; `?owner=0` turns that off.
 - The trend line over 20 years is indicative, not statistically significant, and
   the UI says so.
