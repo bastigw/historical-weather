@@ -8,6 +8,8 @@
  * Everything in this module is pure except `fetchArchive` / `searchLocations`.
  */
 
+import { archiveWeight, trackedFetch } from './telemetry.js'
+
 export const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive'
 export const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search'
 
@@ -26,13 +28,10 @@ export const DAILY_VARIABLES = [
   'temperature_2m_min',
   'temperature_2m_mean',
   'precipitation_sum',
-  'rain_sum',
   'snowfall_sum',
-  'precipitation_hours',
   'cloud_cover_mean',
   'sunshine_duration',
   'wind_speed_10m_max',
-  'weather_code',
 ]
 
 /** Maps API variable names onto the short column names used everywhere else. */
@@ -41,13 +40,10 @@ const COLUMNS = {
   temperature_2m_min: 'tmin',
   temperature_2m_mean: 'tmean',
   precipitation_sum: 'precip',
-  rain_sum: 'rain',
   snowfall_sum: 'snow',
-  precipitation_hours: 'precipHours',
   cloud_cover_mean: 'cloud',
   sunshine_duration: 'sunshine',
   wind_speed_10m_max: 'wind',
-  weather_code: 'weatherCode',
 }
 
 /** Formats a Date as `YYYY-MM-DD` using its UTC fields. */
@@ -163,7 +159,8 @@ export function hasUsableData(data) {
 
 export async function fetchArchive({ latitude, longitude, startDate, endDate }, { signal } = {}) {
   const url = buildArchiveUrl({ latitude, longitude, startDate, endDate })
-  const response = await fetch(url, { signal })
+  const weight = archiveWeight({ startDate, endDate, variables: DAILY_VARIABLES.length })
+  const response = await trackedFetch('archive', url, { signal }, { weight })
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new Error(body?.reason || `Archive request failed (${response.status})`)
@@ -172,7 +169,8 @@ export async function fetchArchive({ latitude, longitude, startDate, endDate }, 
 }
 
 export async function searchLocations({ name, language, count }, { signal } = {}) {
-  const response = await fetch(buildGeocodingUrl({ name, language, count }), { signal })
+  const url = buildGeocodingUrl({ name, language, count })
+  const response = await trackedFetch('geocoding', url, { signal })
   if (!response.ok) throw new Error(`Location search failed (${response.status})`)
   const json = await response.json()
   return json.results ?? []

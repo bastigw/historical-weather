@@ -84,7 +84,11 @@ redeploy — no file edits required.
 
 - Europe is a scoping choice; the data source is global, so other continents
   would work unchanged.
-- Open-Meteo enforces a per-minute request limit. The app makes one request per
-  location, so this only shows up when hammering the API from a script.
+- Open-Meteo counts a large request as many calls (days/14 x variables/10). One
+  location here is about 440 of the 600 allowed per minute, so loading a third new
+  location within a minute fails with "Minutely API request limit exceeded".
+- On sbauer.eu, .cam and .home.arpa hosts the app reports page views and Open-Meteo
+  call status to a self-hosted Umami (`src/lib/telemetry.js`, no cookies). Open it
+  once with `?owner=1` to mark a browser as your own.
 - The trend line over 20 years is indicative, not statistically significant, and
   the UI says so.
