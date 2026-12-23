@@ -57,6 +57,12 @@ describe('url building', () => {
     for (const variable of DAILY_VARIABLES) expect(decodeURIComponent(url)).toContain(variable)
   })
 
+  it('asks only for the nine variables the app uses, to keep the API cost down', () => {
+    expect(DAILY_VARIABLES).toHaveLength(9)
+    expect(DAILY_VARIABLES).not.toContain('precipitation_hours')
+    expect(DAILY_VARIABLES).not.toContain('weather_code')
+  })
+
   it('passes the interface language to the geocoder', () => {
     expect(buildGeocodingUrl({ name: 'Triest', language: 'de' })).toContain('language=de')
   })

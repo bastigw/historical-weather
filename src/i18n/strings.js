@@ -24,6 +24,9 @@ export const strings = {
     errorNoLand:
       'No land data for this point. Pick a spot a little further inland.',
     errorGeneric: 'Could not load the weather archive. Please try again.',
+    errorLimitMinute: 'Too many new places at once. Please wait a minute, then try again.',
+    errorLimitHour: 'The hourly limit of the weather service is used up. Please try again in an hour.',
+    errorLimitDay: 'The daily limit of the weather service is used up. Please try again tomorrow.',
     retry: 'Try again',
 
     periodTitle: 'Your period',
@@ -117,6 +120,9 @@ export const strings = {
     errorNoLand:
       'Für diesen Punkt gibt es keine Landdaten. Bitte einen Punkt etwas weiter im Landesinneren wählen.',
     errorGeneric: 'Das Wetterarchiv konnte nicht geladen werden. Bitte erneut versuchen.',
+    errorLimitMinute: 'Zu viele neue Orte auf einmal. Bitte eine Minute warten und erneut versuchen.',
+    errorLimitHour: 'Das Stundenlimit des Wetterdienstes ist erreicht. Bitte in einer Stunde erneut versuchen.',
+    errorLimitDay: 'Das Tageslimit des Wetterdienstes ist erreicht. Bitte morgen erneut versuchen.',
     retry: 'Erneut versuchen',
 
     periodTitle: 'Dein Zeitraum',

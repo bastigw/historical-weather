@@ -20,6 +20,9 @@ export const HISTORY_YEARS = 20
  */
 export const DATA_LAG_DAYS = 6
 
+/** Days fetched again when topping up, as recent reanalysis values can be revised. */
+export const OVERLAP_DAYS = 14
+
 /** Daily variables we request. Order matters only for readability. */
 export const DAILY_VARIABLES = [
   'temperature_2m_max',
@@ -28,11 +31,9 @@ export const DAILY_VARIABLES = [
   'precipitation_sum',
   'rain_sum',
   'snowfall_sum',
-  'precipitation_hours',
   'cloud_cover_mean',
   'sunshine_duration',
   'wind_speed_10m_max',
-  'weather_code',
 ]
 
 /** Maps API variable names onto the short column names used everywhere else. */
@@ -43,11 +44,9 @@ const COLUMNS = {
   precipitation_sum: 'precip',
   rain_sum: 'rain',
   snowfall_sum: 'snow',
-  precipitation_hours: 'precipHours',
   cloud_cover_mean: 'cloud',
   sunshine_duration: 'sunshine',
   wind_speed_10m_max: 'wind',
-  weather_code: 'weatherCode',
 }
 
 /** Formats a Date as `YYYY-MM-DD` using its UTC fields. */
@@ -76,6 +75,33 @@ export function archiveRange(now = new Date(), years = HISTORY_YEARS) {
   end.setUTCDate(end.getUTCDate() - DATA_LAG_DAYS)
   const start = utcDate(end.getUTCFullYear() - years, 1, 1)
   return { startDate: toISODate(start), endDate: toISODate(end) }
+}
+
+/** The part of `range` that a stored response does not cover yet. */
+export function missingRange(json, range) {
+  const last = new Date(json.daily.time.at(-1))
+  last.setUTCDate(last.getUTCDate() - OVERLAP_DAYS + 1)
+  const from = toISODate(last)
+  return { startDate: from > range.startDate ? from : range.startDate, endDate: range.endDate }
+}
+
+/**
+ * Adds newly fetched days to a stored response. Newer values win, and days
+ * before `startDate` are dropped so the copy does not grow every year.
+ */
+export function mergeArchive(stored, fresh, { startDate }) {
+  const days = new Map()
+  for (const { daily } of [stored, fresh]) {
+    daily.time.forEach((date, i) => {
+      if (date >= startDate) days.set(date, DAILY_VARIABLES.map((name) => daily[name]?.[i] ?? null))
+    })
+  }
+  const time = [...days.keys()].sort()
+  const daily = { time }
+  DAILY_VARIABLES.forEach((name, column) => {
+    daily[name] = time.map((date) => days.get(date)[column])
+  })
+  return { ...fresh, daily }
 }
 
 export function buildArchiveUrl({ latitude, longitude, startDate, endDate }) {
@@ -166,7 +192,9 @@ export async function fetchArchive({ latitude, longitude, startDate, endDate }, 
   const response = await fetch(url, { signal })
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    throw new Error(body?.reason || `Archive request failed (${response.status})`)
+    const error = new Error(body?.reason || `Archive request failed (${response.status})`)
+    error.status = response.status
+    throw error
   }
   return response.json()
 }

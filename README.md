@@ -20,8 +20,10 @@ by about five days, which the app accounts for.
 
 ## How it works
 
-Selecting a location triggers **one** request covering the last 20 years
-(~500 KB). The response is cached in IndexedDB, and every period selection,
+Selecting a new location triggers **one** request covering the last 20 years.
+It costs about 500 of Open-Meteo's free "calls" (600 a minute, 10,000 a day).
+The response is cached in IndexedDB; after 30 days only the missing days are
+fetched. Up to 50 locations are kept, and every period selection,
 drag and preset is computed locally from it — so the app is instant after the
 first load and works offline for places you have already looked at.
 
@@ -84,7 +86,7 @@ redeploy — no file edits required.
 
 - Europe is a scoping choice; the data source is global, so other continents
   would work unchanged.
-- Open-Meteo enforces a per-minute request limit. The app makes one request per
-  location, so this only shows up when hammering the API from a script.
+- Open-Meteo counts a long request as many calls, so two or three new locations
+  within a minute hit the limit. The app then says which limit ran out.
 - The trend line over 20 years is indicative, not statistically significant, and
   the UI says so.

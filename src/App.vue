@@ -106,9 +106,13 @@ const gridPoint = computed(() =>
     : '',
 )
 
-const errorMessage = computed(() =>
-  error.value === 'no-land' ? t('errorNoLand') : t('errorGeneric'),
-)
+const ERROR_KEYS = {
+  'no-land': 'errorNoLand',
+  'limit-minute': 'errorLimitMinute',
+  'limit-hour': 'errorLimitHour',
+  'limit-day': 'errorLimitDay',
+}
+const errorMessage = computed(() => t(ERROR_KEYS[error.value] ?? 'errorGeneric'))
 </script>
 
 <template>

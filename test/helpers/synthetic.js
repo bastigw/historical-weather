@@ -19,11 +19,9 @@ const DEFAULTS = {
   precip: 0,
   rain: 0,
   snow: 0,
-  precipHours: 0,
   cloud: 50,
   sunshineHours: 5,
   wind: 10,
-  weatherCode: 0,
 }
 
 /**
@@ -44,11 +42,9 @@ export function makeData(startISO, endISO, { base = () => ({}), overrides = {} }
     precipitation_sum: [],
     rain_sum: [],
     snowfall_sum: [],
-    precipitation_hours: [],
     cloud_cover_mean: [],
     sunshine_duration: [],
     wind_speed_10m_max: [],
-    weather_code: [],
   }
 
   dates.forEach((date, i) => {
@@ -59,12 +55,10 @@ export function makeData(startISO, endISO, { base = () => ({}), overrides = {} }
     daily.precipitation_sum.push(day.precip)
     daily.rain_sum.push(day.rain)
     daily.snowfall_sum.push(day.snow)
-    daily.precipitation_hours.push(day.precipHours)
     daily.cloud_cover_mean.push(day.cloud)
     // The API reports sunshine in seconds.
     daily.sunshine_duration.push(day.sunshineHours === null ? null : day.sunshineHours * 3600)
     daily.wind_speed_10m_max.push(day.wind)
-    daily.weather_code.push(day.weatherCode)
   })
 
   return normalizeArchive({

@@ -9,12 +9,12 @@
 import { get, set, del, keys } from 'idb-keyval'
 
 const PREFIX = 'archive:'
-const MAX_ENTRIES = 12
+const MAX_ENTRIES = 50
 const MAX_AGE_DAYS = 30
 
 /** Coordinates are rounded to the reanalysis grid, so nearby points share data. */
-export function cacheKey({ latitude, longitude }, { startDate }) {
-  return `${PREFIX}${latitude.toFixed(2)},${longitude.toFixed(2)}:${startDate}`
+export function cacheKey({ latitude, longitude }) {
+  return `${PREFIX}${latitude.toFixed(2)},${longitude.toFixed(2)}`
 }
 
 function ageInDays(entry) {
@@ -25,9 +25,17 @@ export function isStale(entry) {
   return !entry || ageInDays(entry) > MAX_AGE_DAYS
 }
 
+/** Earlier versions appended the start date to the key; those copies are still good. */
+async function legacyKeys(key) {
+  return (await keys()).filter((k) => typeof k === 'string' && k.startsWith(`${key}:`)).sort()
+}
+
 export async function readArchive(key) {
   try {
-    return (await get(key)) ?? null
+    const entry = await get(key)
+    if (entry) return entry
+    const newest = (await legacyKeys(key)).at(-1)
+    return (newest && (await get(newest))) ?? null
   } catch {
     // Private browsing or a blocked storage quota: degrade to network-only.
     return null
@@ -37,6 +45,7 @@ export async function readArchive(key) {
 export async function writeArchive(key, json) {
   try {
     await set(key, { json, fetchedAt: Date.now() })
+    for (const old of await legacyKeys(key)) await del(old)
     await prune()
   } catch {
     // Caching is an optimisation; failing to cache must never break a lookup.
