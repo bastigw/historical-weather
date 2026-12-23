@@ -17,7 +17,6 @@ const DEFAULTS = {
   tmin: 5,
   tmean: 10,
   precip: 0,
-  rain: 0,
   snow: 0,
   cloud: 50,
   sunshineHours: 5,
@@ -40,7 +39,6 @@ export function makeData(startISO, endISO, { base = () => ({}), overrides = {} }
     temperature_2m_min: [],
     temperature_2m_mean: [],
     precipitation_sum: [],
-    rain_sum: [],
     snowfall_sum: [],
     cloud_cover_mean: [],
     sunshine_duration: [],
@@ -53,7 +51,6 @@ export function makeData(startISO, endISO, { base = () => ({}), overrides = {} }
     daily.temperature_2m_min.push(day.tmin)
     daily.temperature_2m_mean.push(day.tmean)
     daily.precipitation_sum.push(day.precip)
-    daily.rain_sum.push(day.rain)
     daily.snowfall_sum.push(day.snow)
     daily.cloud_cover_mean.push(day.cloud)
     // The API reports sunshine in seconds.

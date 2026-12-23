@@ -21,7 +21,7 @@ by about five days, which the app accounts for.
 ## How it works
 
 Selecting a new location triggers **one** request covering the last 20 years.
-It costs about 500 of Open-Meteo's free "calls" (600 a minute, 10,000 a day).
+It costs about 440 of Open-Meteo's free "calls" (600 a minute, 10,000 a day).
 The response is cached in IndexedDB; after 30 days only the missing days are
 fetched. Up to 50 locations are kept, and every period selection,
 drag and preset is computed locally from it — so the app is instant after the
@@ -86,7 +86,11 @@ redeploy — no file edits required.
 
 - Europe is a scoping choice; the data source is global, so other continents
   would work unchanged.
-- Open-Meteo counts a long request as many calls, so two or three new locations
-  within a minute hit the limit. The app then says which limit ran out.
+- Open-Meteo counts a long request as many calls (days/14 x variables/10), so a
+  second new location within a minute can be the last before the limit. The app
+  then says which limit ran out.
+- On sbauer.eu, .cam and .home.arpa hosts the app reports page views and Open-Meteo
+  call status to a self-hosted Umami (`src/lib/telemetry.js`, no cookies). Open it
+  once with `?owner=1` to mark a browser as your own.
 - The trend line over 20 years is indicative, not statistically significant, and
   the UI says so.

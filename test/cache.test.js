@@ -200,7 +200,7 @@ describe('spending as little API quota as possible', () => {
     ['Hourly API request limit exceeded.', 'limit-hour'],
     ['Daily API request limit exceeded.', 'limit-day'],
   ])('says which limit ran out: %s', async (reason, expected) => {
-    global.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ reason }) }))
+    global.fetch = vi.fn(async () => new Response(JSON.stringify({ reason }), { status: 429 }))
     const loader = useArchive()
     await loader.load(TRIESTE)
     expect(loader.error.value).toBe(expected)
